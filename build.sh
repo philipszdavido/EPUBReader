@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Builds the macOS app without needing an Xcode project:  ./build.sh [run]
+# Builds a universal macOS app without needing an Xcode project:  ./build.sh [run]
 set -euo pipefail
 cd "$(dirname "$0")"
 
-APP="build/EPUBReader.app"
-rm -rf build
+BUILD_DIR="${BUILD_DIR:-dist/build}"
+APP="$BUILD_DIR/EPUBReader.app"
+rm -rf "$APP" "$BUILD_DIR/arm64" "$BUILD_DIR/x86_64"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "EPUBReaderIcon.icns" "$APP/Contents/Resources/EPUBReaderIcon.icns"
 
@@ -22,15 +23,21 @@ if [[ "$(xcrun xcode-select -p 2>/dev/null || xcode-select -p)" == *CommandLineT
 fi
 
 PLUGIN_ARGS=()
-PLAT="$(xcode-select -p)/Platforms/MacOSX.platform/Developer"
+PLAT="$(xcrun xcode-select -p)/Platforms/MacOSX.platform/Developer"
 if [[ -x "$PLAT/usr/bin/swift-plugin-server" ]]; then
   PLUGIN_ARGS=(-external-plugin-path "$PLAT/usr/lib/swift/host/plugins#$PLAT/usr/bin/swift-plugin-server")
 fi
 
-xcrun swiftc -O -parse-as-library -swift-version 5 \
-  -target "$(uname -m)-apple-macos14.0" \
-  ${PLUGIN_ARGS[@]+"${PLUGIN_ARGS[@]}"} \
-  Sources/*.swift -o "$APP/Contents/MacOS/EPUBReader"
+for ARCH in arm64 x86_64; do
+  mkdir -p "$BUILD_DIR/$ARCH"
+  xcrun swiftc -O -parse-as-library -swift-version 5 \
+    -target "$ARCH-apple-macos14.0" \
+    ${PLUGIN_ARGS[@]+"${PLUGIN_ARGS[@]}"} \
+    Sources/*.swift -o "$BUILD_DIR/$ARCH/EPUBReader"
+done
+
+lipo -create "$BUILD_DIR/arm64/EPUBReader" "$BUILD_DIR/x86_64/EPUBReader" \
+  -output "$APP/Contents/MacOS/EPUBReader"
 
 cat > "$APP/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>

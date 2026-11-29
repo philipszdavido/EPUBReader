@@ -9,6 +9,12 @@ One SwiftUI codebase (`Sources/`), no third-party dependencies. Needs Xcode 15+ 
 ./build.sh run
 ```
 
+**Universal macOS download (Intel + Apple silicon):**
+```
+./build-dmg.sh
+```
+Creates `dist/EPUBReader-1.0-universal.dmg`. Open the disk image and drag EPUB Reader to Applications. The app supports macOS 14 and later. This build is not Developer ID signed or notarized, so macOS may require confirmation the first time it is opened.
+
 **macOS + iOS in Xcode:**
 ```
 brew install xcodegen
