@@ -6,6 +6,14 @@ import AppKit
 import UIKit
 #endif
 
+private enum LibraryFilter: String {
+    case all, recent, finished
+}
+
+private enum LibrarySort: String {
+    case recent, title, author
+}
+
 extension Color {
     init(hex: String) {
         let s = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
@@ -19,6 +27,7 @@ extension Color {
 
 struct LibraryView: View {
     @EnvironmentObject private var store: LibraryStore
+    @Binding var showAbout: Bool
     @State private var path: [UUID] = []
     @State private var importing = false
     @State private var errorMessage: String?
@@ -36,6 +45,13 @@ struct LibraryView: View {
             .navigationTitle("Library")
             .searchable(text: $searchText, prompt: "Search Your Library")
             .toolbar {
+                ToolbarItem(placement: .secondaryAction) {
+                    Button {
+                        showAbout = true
+                    } label: {
+                        Label("About EPUB Reader", systemImage: "info.circle")
+                    }
+                }
                 ToolbarItem(placement: .secondaryAction) {
                     Menu {
                         Picker("View", selection: $privateFilter) {
@@ -79,6 +95,9 @@ struct LibraryView: View {
                isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } }),
                actions: { Button("OK") {} },
                message: { Text(errorMessage ?? "") })
+        .sheet(isPresented: $showAbout) {
+            AboutView()
+        }
         #if os(macOS)
         .frame(minWidth: 520, minHeight: 420)
         #endif
@@ -166,14 +185,6 @@ struct LibraryView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .padding(.top, 8)
-        }
-
-        private enum LibraryFilter: String {
-            case all, recent, finished
-        }
-
-        private enum LibrarySort: String {
-            case recent, title, author
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -302,5 +313,93 @@ struct GeneratedCover: View {
             .foregroundStyle(.white)
             .padding(12)
         }
+    }
+}
+
+struct AboutView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    private var version: String {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
+        if let build, build != version { return "\(version ?? "1.0") (\(build))" }
+        return version ?? "1.0"
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            #if os(macOS)
+            HStack {
+                Spacer()
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 11, weight: .semibold))
+                        .frame(width: 24, height: 24)
+                        .background(Color.secondary.opacity(0.12), in: Circle())
+                }
+                .buttonStyle(.plain)
+                .keyboardShortcut(.cancelAction)
+            }
+            .padding(.trailing, 16)
+            .padding(.top, 12)
+            #endif
+
+            VStack(spacing: 10) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [Color(hex: "#F8FAFC"), Color(hex: "#E8EEF4")],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                                .strokeBorder(Color.secondary.opacity(0.16), lineWidth: 1)
+                        )
+                    Image(systemName: "books.vertical")
+                        .font(.system(size: 42, weight: .light))
+                        .foregroundStyle(.primary)
+                }
+                .frame(width: 112, height: 112)
+                .shadow(color: .black.opacity(0.12), radius: 12, y: 6)
+
+                Text("EPUB Reader")
+                    .font(.title2.weight(.semibold))
+                Text("Version \(version)")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+
+                Divider()
+                    .frame(width: 220)
+                    .padding(.vertical, 8)
+
+                VStack(spacing: 5) {
+                    Text("Created by")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Text("Nnamdi Chidume")
+                        .font(.headline)
+                    Link(destination: URL(string: "https://github.com/philipszdavido/")!) {
+                        HStack(spacing: 5) {
+                            Text("github.com/philipszdavido")
+                            Image(systemName: "arrow.up.right")
+                                .font(.caption2)
+                        }
+                        .font(.subheadline)
+                    }
+                }
+            }
+            .padding(.top, 8)
+            .padding(.bottom, 24)
+        }
+        #if os(macOS)
+        .frame(width: 360, height: 390)
+        #else
+        .presentationDetents([.height(390)])
+        #endif
     }
 }
