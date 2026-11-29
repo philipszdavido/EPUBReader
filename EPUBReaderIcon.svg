@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="background" x1="132" y1="72" x2="892" y2="952" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F8FAFC"/>
+      <stop offset="1" stop-color="#E8EEF4"/>
+    </linearGradient>
+    <linearGradient id="pages" x1="298" y1="268" x2="726" y2="774" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F2F6F8"/>
+    </linearGradient>
+    <filter id="shadow" x="180" y="190" width="664" height="704" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="28" stdDeviation="32" flood-color="#0F172A" flood-opacity=".16"/>
+    </filter>
+  </defs>
+
+  <rect x="24" y="24" width="976" height="976" rx="224" fill="url(#background)"/>
+  <rect x="24" y="24" width="976" height="976" rx="224" fill="none" stroke="#CBD5E1" stroke-opacity=".72" stroke-width="12"/>
+
+  <g filter="url(#shadow)">
+    <path d="M512 344C438 274 330 248 236 282V738C330 704 438 730 512 800V344Z" fill="url(#pages)" stroke="#0F172A" stroke-width="24" stroke-linejoin="round"/>
+    <path d="M512 344C586 274 694 248 788 282V738C694 704 586 730 512 800V344Z" fill="url(#pages)" stroke="#0F172A" stroke-width="24" stroke-linejoin="round"/>
+    <path d="M512 344V800" stroke="#0F172A" stroke-width="24" stroke-linecap="round"/>
+
+    <path d="M512 344V800" stroke="#2F6F73" stroke-width="12" stroke-linecap="round"/>
+    <path d="M512 344C586 274 694 248 788 282V738C694 704 586 730 512 800V344Z" fill="#FFFFFF" fill-opacity=".18"/>
+  </g>
+
+  <path d="M512 344V800" stroke="#A9C7C9" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 20"/>
+  <path d="M650 292V590L704 548L758 590V300C720 288 686 284 650 292Z" fill="#E0A04A" stroke="#0F172A" stroke-width="16" stroke-linejoin="round"/>
+  <path d="M650 292V590L704 548V292Z" fill="#F2B85B" fill-opacity=".72"/>
+</svg>

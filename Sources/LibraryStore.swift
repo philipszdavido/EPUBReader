@@ -91,6 +91,14 @@ final class LibraryStore: ObservableObject {
         save()
     }
 
+    /// Moves the book to the front so the most recently read book comes first.
+    func markOpened(_ id: UUID) {
+        guard let i = books.firstIndex(where: { $0.id == id }), i != 0 else { return }
+        let b = books.remove(at: i)
+        books.insert(b, at: 0)
+        save()
+    }
+
     func progress(for id: UUID) -> ReadingProgress? {
         guard let d = UserDefaults.standard.data(forKey: "progress.\(id.uuidString)") else { return nil }
         return try? JSONDecoder().decode(ReadingProgress.self, from: d)

@@ -22,6 +22,7 @@ struct EPUBWebView {
     let initialFraction: Double
     let onScroll: (Double) -> Void
     let onOpenChapter: (URL) -> Void
+    let onTap: () -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -41,6 +42,12 @@ struct EPUBWebView {
             s.textContent=css;
           };
           window.__applyCSS(atob('\(b64)'));
+          document.addEventListener('click', function(e){
+            if(e.target.closest && e.target.closest('a')) return;
+            var sel=window.getSelection();
+            if(sel && sel.toString().length>0) return;
+            window.webkit.messageHandlers.tap.postMessage(1);
+          });
           var t=null;
           window.addEventListener('scroll', function(){
             if(t) return;
@@ -57,7 +64,16 @@ struct EPUBWebView {
     fileprivate func makeWebView(_ c: Coordinator) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.userContentController.add(WeakScriptHandler(c), name: "scroll")
+        config.userContentController.add(WeakScriptHandler(c), name: "tap")
         let web = WKWebView(frame: .zero, configuration: config)
+        #if os(iOS)
+        web.scrollView.contentInsetAdjustmentBehavior = .never
+        web.isOpaque = false
+        web.backgroundColor = .clear
+        web.scrollView.backgroundColor = .clear
+        #else
+        web.setValue(false, forKey: "drawsBackground")
+        #endif
         web.navigationDelegate = c
         c.sync(web, self)
         return web
@@ -137,8 +153,13 @@ struct EPUBWebView {
         }
 
         func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
-            if message.name == "scroll", let f = message.body as? Double {
-                parent.onScroll(f)
+            switch message.name {
+            case "scroll":
+                if let f = message.body as? Double { parent.onScroll(f) }
+            case "tap":
+                parent.onTap()
+            default:
+                break
             }
         }
     }

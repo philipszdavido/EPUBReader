@@ -6,6 +6,7 @@ cd "$(dirname "$0")"
 APP="build/EPUBReader.app"
 rm -rf build
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp "EPUBReaderIcon.icns" "$APP/Contents/Resources/EPUBReaderIcon.icns"
 
 # SwiftUI macros (@State etc.) need the full Xcode toolchain, not just Command Line Tools.
 if [[ -z "${DEVELOPER_DIR:-}" ]]; then
@@ -38,6 +39,7 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
   <key>CFBundleExecutable</key><string>EPUBReader</string>
   <key>CFBundleIdentifier</key><string>com.example.epubreader</string>
   <key>CFBundleName</key><string>EPUB Reader</string>
+  <key>CFBundleIconFile</key><string>EPUBReaderIcon.icns</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>1.0</string>
   <key>CFBundleVersion</key><string>1</string>

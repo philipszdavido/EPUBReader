@@ -15,11 +15,13 @@ targets:
     type: application
     platform: iOS
     sources: [Sources]
+    resources: [Generated/Assets.xcassets]
     settings:
       base:
         PRODUCT_NAME: EPUBReader
         PRODUCT_BUNDLE_IDENTIFIER: com.example.epubreader
         TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     info:
       path: Generated/Info-iOS.plist
       properties:
@@ -37,10 +39,12 @@ targets:
     type: application
     platform: macOS
     sources: [Sources]
+    resources: [Generated/Assets.xcassets]
     settings:
       base:
         PRODUCT_NAME: EPUBReader
         PRODUCT_BUNDLE_IDENTIFIER: com.example.epubreader
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     entitlements:
       path: Generated/EPUBReader.entitlements
       properties:
